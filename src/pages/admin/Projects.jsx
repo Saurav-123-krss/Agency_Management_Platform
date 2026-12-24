@@ -3,7 +3,7 @@ import AdminSidebar from "../../components/admin/AdminSidebar.jsx";
 import AdminHeader from "../../components/admin/AdminHeader.jsx";
 
 export default function Projects() {
-  const [projects] = useState([
+  const [projects, setProjects] = useState([
     {
       id: 1,
       name: "E-commerce Website",
@@ -38,6 +38,11 @@ export default function Projects() {
     },
   ]);
 
+  const employees = ["Amit Kumar", "Neha Verma", "Rahul Singh"];
+
+  const [selectedEmployees, setSelectedEmployees] = useState({});
+  const [message, setMessage] = useState("");
+
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
 
@@ -52,6 +57,23 @@ export default function Projects() {
 
     return matchesSearch && matchesStatus;
   });
+
+  const handleAssign = (projectId) => {
+    const employee = selectedEmployees[projectId];
+
+    if (!employee) {
+      setMessage("Please select an employee first.");
+      return;
+    }
+
+    setProjects((previousProjects) =>
+      previousProjects.map((project) =>
+        project.id === projectId ? { ...project, employee } : project,
+      ),
+    );
+
+    setMessage("Employee assigned successfully!");
+  };
 
   const statusStyles = {
     "In Progress": "bg-blue-100 text-blue-700",
@@ -69,10 +91,17 @@ export default function Projects() {
         <main className="p-8">
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-black">Projects</h1>
+
             <p className="text-gray-500 mt-2">
-              Manage and track all agency projects.
+              Manage projects and assign employees.
             </p>
           </div>
+
+          {message && (
+            <div className="bg-green-100 text-green-700 p-4 rounded-lg mb-5">
+              {message}
+            </div>
+          )}
 
           <div className="bg-white rounded-2xl p-6 shadow-sm mb-6">
             <div className="flex flex-col md:flex-row justify-between gap-4">
@@ -80,8 +109,9 @@ export default function Projects() {
                 <h2 className="text-xl font-bold text-black">
                   All Projects ({filteredProjects.length})
                 </h2>
+
                 <p className="text-sm text-gray-500 mt-1">
-                  View project assignments and progress.
+                  View and manage project assignments.
                 </p>
               </div>
 
@@ -118,21 +148,42 @@ export default function Projects() {
                     <th className="py-4">Employee</th>
                     <th className="py-4">Deadline</th>
                     <th className="py-4">Status</th>
+                    <th className="py-4">Action</th>
                   </tr>
                 </thead>
 
                 <tbody>
                   {filteredProjects.map((project) => (
-                    <tr
-                      key={project.id}
-                      className="border-b last:border-0 hover:bg-[#FFF9F1] transition"
-                    >
+                    <tr key={project.id} className="border-b last:border-0">
                       <td className="py-4 font-semibold text-black">
                         {project.name}
                       </td>
+
                       <td className="py-4 text-gray-600">{project.client}</td>
-                      <td className="py-4 text-gray-600">{project.employee}</td>
+
+                      <td className="py-4">
+                        <select
+                          value={
+                            selectedEmployees[project.id] ?? project.employee
+                          }
+                          onChange={(e) =>
+                            setSelectedEmployees((previous) => ({
+                              ...previous,
+                              [project.id]: e.target.value,
+                            }))
+                          }
+                          className="border border-[#E8DCCB] rounded-lg p-2 outline-none"
+                        >
+                          {employees.map((employee) => (
+                            <option key={employee} value={employee}>
+                              {employee}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+
                       <td className="py-4 text-gray-600">{project.deadline}</td>
+
                       <td className="py-4">
                         <span
                           className={`px-3 py-1 rounded-full text-xs ${
@@ -141,6 +192,15 @@ export default function Projects() {
                         >
                           {project.status}
                         </span>
+                      </td>
+
+                      <td className="py-4">
+                        <button
+                          onClick={() => handleAssign(project.id)}
+                          className="bg-[#151613] text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition"
+                        >
+                          Assign
+                        </button>
                       </td>
                     </tr>
                   ))}
