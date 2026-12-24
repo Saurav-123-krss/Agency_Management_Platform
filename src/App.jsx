@@ -9,6 +9,7 @@ import Employees from "./pages/admin/Employees.jsx";
 import Clients from "./pages/admin/Clients.jsx";
 import Projects from "./pages/admin/Projects.jsx";
 import EmployeeDash from "./pages/employee/EmployeeDash.jsx";
+import EmployeeLogin from "./pages/employee/EmployeeLogin.jsx";
 
 export default function App() {
   return (
@@ -30,6 +31,7 @@ export default function App() {
       <Route path="/admin/Clients" element={<Clients />} />
       <Route path="/admin/Projects" element={<Projects />} />
       <Route path="/employee/dashboard" element={<EmployeeDash />} />
+      <Route path="/employee/login" element={<EmployeeLogin />} />
     </Routes>
   );
 }

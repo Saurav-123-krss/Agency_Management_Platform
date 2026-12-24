@@ -1,44 +1,78 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import "./Navbar.css";
 
 export default function Navbar() {
+  const [showLoginMenu, setShowLoginMenu] = useState(false);
+
+  const closeMenu = () => {
+    setShowLoginMenu(false);
+  };
+
   return (
     <nav className="glass-navbar">
       <div className="nav-links">
         <Link to="/" className="nav-pill">
           <span>Home</span>
-          {/* <span className="pill-icon">⌂</span> */}
         </Link>
 
         <Link to="/about" className="nav-pill">
           <span>About</span>
-          {/* <span className="pill-icon">↗</span> */}
         </Link>
 
         <Link to="/services" className="nav-pill">
           <span>Services</span>
-          {/* <span className="pill-icon">✦</span> */}
         </Link>
 
         <Link to="/contact" className="nav-pill">
           <span>Contact</span>
-          {/* <span className="pill-icon">✉</span> */}
         </Link>
       </div>
 
       <div className="nav-auth">
-        <Link to="/login" className="nav-pill login-pill">
-          <span>Login</span>
-          {/* <span className="pill-icon">➜</span> */}
-        </Link>
+        {/* Login Dropdown */}
+        <div className="login-dropdown">
+          <button
+            type="button"
+            onClick={() => setShowLoginMenu(!showLoginMenu)}
+            className="nav-pill login-pill"
+            aria-expanded={showLoginMenu}
+          >
+            <span>Login</span>
+            <span className="dropdown-arrow">{showLoginMenu ? "▲" : "▼"}</span>
+          </button>
+
+          {showLoginMenu && (
+            <div className="login-menu">
+              <Link
+                to="/admin/login"
+                className="login-menu-item"
+                onClick={closeMenu}
+              >
+                Admin Login
+              </Link>
+
+              <Link
+                to="/employee/login"
+                className="login-menu-item"
+                onClick={closeMenu}
+              >
+                Employee Login
+              </Link>
+
+              <Link
+                to="/client/login"
+                className="login-menu-item"
+                onClick={closeMenu}
+              >
+                Client Login
+              </Link>
+            </div>
+          )}
+        </div>
 
         <Link to="/signup" className="nav-pill signup-pill">
           <span>Sign Up</span>
-          {/* <span className="pill-icon">♟</span> */}
-        </Link>
-
-        <Link to="/admin/login" className="nav-pill">
-          <span>Admin</span>
         </Link>
       </div>
     </nav>

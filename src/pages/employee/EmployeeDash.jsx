@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function EmployeeDashboard() {
   const employeeName = "Amit Kumar";
@@ -32,9 +33,27 @@ export default function EmployeeDashboard() {
     (project) => project.status === "Completed",
   ).length;
 
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const isLoggedIn = localStorage.getItem("isEmployeeLoggedIn");
+
+    if (isLoggedIn !== "true") {
+      navigate("/employee/login");
+    }
+  }, [navigate]);
+
+  const handleLogout = () => {
+    localStorage.removeItem("isEmployeeLoggedIn");
+    localStorage.removeItem("employeeName");
+
+    navigate("/employee/login");
+  };
+
   return (
     <div className="min-h-screen bg-[#FFF2E1]">
       {/* Header */}
+
       <header className="bg-white border-b border-[#E8DCCB] px-8 py-5 flex justify-between items-center">
         <div>
           <h1 className="text-2xl font-bold text-black">PixelFlow</h1>
@@ -50,6 +69,13 @@ export default function EmployeeDashboard() {
             <p className="font-semibold text-black">{employeeName}</p>
             <p className="text-xs text-gray-500">Employee</p>
           </div>
+
+          <button
+            onClick={handleLogout}
+            className="bg-[#151613] text-white px-4 py-2 rounded-lg hover:bg-gray-800"
+          >
+            Logout
+          </button>
         </div>
       </header>
 

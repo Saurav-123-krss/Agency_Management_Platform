@@ -296,3 +296,53 @@
         transform: none;
     }
 }
+
+.login-dropdown {
+    position: relative;
+  }
+  
+  .dropdown-arrow {
+    font-size: 10px;
+    margin-left: 8px;
+  }
+  
+  .login-menu {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    width: 190px;
+    padding: 8px;
+    background: white;
+    border: 1px solid #E8DCCB;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    z-index: 1000;
+    animation: loginMenuShow 0.2s ease;
+  }
+  
+  .login-menu-item {
+    display: block;
+    padding: 12px 14px;
+    border-radius: 9px;
+    color: #151613;
+    font-size: 14px;
+    text-decoration: none;
+    transition: 0.2s ease;
+  }
+  
+  .login-menu-item:hover {
+    background: #FFF2E1;
+    padding-left: 19px;
+  }
+  
+  @keyframes loginMenuShow {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
