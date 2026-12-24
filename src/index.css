@@ -1,0 +1,126 @@
+ @import "tailwindcss";
+
+html, body, #root { height: auto; }
+body {
+  margin: 0;
+  background: #FFF2E1;
+  color: #000000;
+  font-family: "Zoho Puvi", sans-serif;
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* One orchestrated moment: the lens opens from the dark and fills the screen. */
+@keyframes portal-open {
+  0%   { clip-path: inset(40% 38% 40% 38% round 20px); filter: brightness(0); }
+  /* 25%  { filter: brightness(50); } */
+  /* 55%  { clip-path: inset(30% 30% 30% 30% round 60px); filter: brightness(1); } */
+  100% { clip-path: inset(0% 0% 0% 0% round 0px); filter: brightness(1); }
+} 
+.portal-open {
+  animation: portal-open 1s cubic-bezier(0.65, 0, 0.2, 1) 0.5s both;
+}
+
+@keyframes cube-float {
+  0%, 100% { transform: translateY(0) rotate(360deg); }
+  50%      { transform: translateY(0px) rotate(360deg); }
+}
+/* .cube-float { animation: cube-float 5s ease-in-out infinite;  */
+  /* @keyframes cube-spin {
+      from {
+        transform: rotateX(-22deg) rotateY(0deg);
+      }
+  
+      to {
+        transform: rotateX(-22deg) rotateY(360deg);
+      }
+    }
+  
+    .cube-spin {
+      transform-style: preserve-3d;
+      animation: cube-spin 16s linear infinite; }      */
+
+ @keyframes fade-in { from { opacity: 2; } to { opacity: 1; } }
+.fade-in-late { animation: fade-in 0.9s ease-out 2.1s both; }
+
+ @media (prefers-reduced-motion: reduce) {
+
+  .portal-open,
+  .cube-float,
+  .fade-in-late {
+    animation: none;
+  }
+
+  .cube-spin {
+    animation: none;
+    transform: rotateX(-22deg) rotateY(30deg);
+  }
+} 
+
+ :focus-visible { outline: 1px solid #2c261d; outline-offset: 1px; }
+
+.nav-buttons {
+  display: flex;
+  gap: 30px;
+  margin-top: 20px;
+  margin-left: 50%;
+  justify-content: center;
+  background-color: transparent;
+  border: 2px solid rgb(224, 18, 18);
+}
+
+.nav-buttons button {
+  opacity: 0;
+  animation: dropIn 1s cubic-bezier(.34, 1.56, .64, 1) forwards;
+} 
+
+/* Different animation delays */
+
+/* .nav-buttons button:nth-child(1) {
+  animation-delay: 1.1s;
+}
+
+.nav-buttons button:nth-child(2) {
+  animation-delay: 1.1s;
+}
+
+.nav-buttons button:nth-child(3) {
+  animation-delay: 1.2s;
+}
+
+.nav-buttons button:nth-child(4) {
+  animation-delay: 1.3s;
+}
+
+.nav-buttons button:nth-child(5) {
+  animation-delay: 1.4s;
+} */
+
+
+/* @keyframes dropIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-150px);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translateY(15px);
+  }
+
+  85% {
+    transform: translateY(-5px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+} */
+
+.work-section {
+  padding: 42px 6.1vw 132px;
+  background: var(--paper);
+  color: var(--ink);
+}
+ 
