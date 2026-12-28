@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import API from "../../api/axios";
 
 export default function AdminLogin() {
   const navigate = useNavigate();
@@ -7,17 +8,34 @@ export default function AdminLogin() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
 
-    // Temporary demo credentials
-    if (email === "adminS@gmail.com" && password === "Saurav123") {
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await API.post("/admin/login", {
+        email,
+        password,
+      });
+
+      const data = response.data;
+
+      localStorage.setItem("access_token", data.access_token);
+      localStorage.setItem("user_id", data.user_id);
+      localStorage.setItem("user_role", data.role);
       localStorage.setItem("isAdminLoggedIn", "true");
 
       navigate("/admin");
-    } else {
-      setError("Invalid email or password!");
+    } catch (err) {
+      setError(
+        err.response?.data?.detail || "Unable to login. Please try again.",
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -63,9 +81,10 @@ export default function AdminLogin() {
 
           <button
             type="submit"
-            className="w-full bg-[#151613] text-white p-3 rounded-lg hover:bg-gray-800 transition"
+            disabled={loading}
+            className="w-full bg-[#151613] text-white p-3 rounded-lg hover:bg-gray-800 transition disabled:opacity-60"
           >
-            Login as Admin
+            {loading ? "Logging in..." : "Login as Admin"}
           </button>
         </form>
       </div>

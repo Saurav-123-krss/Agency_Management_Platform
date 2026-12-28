@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import API from "../../api/axios";
 
 export default function EmployeeLogin() {
   const navigate = useNavigate();
@@ -7,65 +8,84 @@ export default function EmployeeLogin() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
+    setError("");
+    setLoading(true);
 
-    if (email === "amit@gmail.com" && password === "employee123") {
+    try {
+      const response = await API.post("/employees/login", {
+        email,
+        password,
+      });
+
+      const data = response.data;
+
+      localStorage.setItem("access_token", data.access_token);
+      localStorage.setItem("user_id", data.user_id);
+      localStorage.setItem("user_role", "employee");
       localStorage.setItem("isEmployeeLoggedIn", "true");
-      localStorage.setItem("employeeName", "Amit Kumar");
 
       navigate("/employee/dashboard");
-    } else {
-      setError("Invalid email or password!");
+    } catch (err) {
+      setError(err.response?.data?.detail || "Invalid email or password.");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF2E1] flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-8">
-        <h1 className="text-3xl font-bold text-black text-center">
+    <div className="flex min-h-screen items-center justify-center bg-[#FFF2E1] px-4">
+      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
+        <h1 className="mb-2 text-center text-3xl font-bold text-black">
           Employee Login
         </h1>
 
-        <p className="text-gray-500 text-center mt-2">
-          Welcome back! Login to manage your projects.
+        <p className="mb-8 text-center text-gray-600">
+          Login to manage your assigned projects.
         </p>
 
-        <form onSubmit={handleLogin} className="mt-8 space-y-5">
+        <form onSubmit={handleLogin} className="space-y-5">
           <div>
-            <label className="block text-black mb-2">Email Address</label>
-
+            <label className="mb-2 block font-medium text-black">Email</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email"
-              className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-black"
               required
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 text-black outline-none focus:border-black"
             />
           </div>
 
           <div>
-            <label className="block text-black mb-2">Password</label>
-
+            <label className="mb-2 block font-medium text-black">
+              Password
+            </label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
-              className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-black"
               required
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 text-black outline-none focus:border-black"
             />
           </div>
 
-          {error && <p className="text-red-500 text-sm">{error}</p>}
+          {error && (
+            <p className="rounded-lg bg-red-100 p-3 text-sm text-red-700">
+              {error}
+            </p>
+          )}
 
           <button
             type="submit"
-            className="w-full bg-[#151613] text-white p-3 rounded-lg hover:bg-gray-800 transition"
+            disabled={loading}
+            className="w-full rounded-lg bg-black py-3 font-semibold text-white transition hover:bg-gray-800 disabled:opacity-60"
           >
-            Login as Employee
+            {loading ? "Logging in..." : "Login"}
           </button>
         </form>
       </div>

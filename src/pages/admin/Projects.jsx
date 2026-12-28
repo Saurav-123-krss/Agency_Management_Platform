@@ -1,56 +1,80 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+
+import API from "../../api/axios";
 import AdminSidebar from "../../components/admin/AdminSidebar.jsx";
 import AdminHeader from "../../components/admin/AdminHeader.jsx";
 
 export default function Projects() {
-  const [projects, setProjects] = useState([
-    {
-      id: 1,
-      name: "E-commerce Website",
-      client: "Rahul Sharma",
-      employee: "Amit Kumar",
-      deadline: "28 Dec 2026",
-      status: "In Progress",
-    },
-    {
-      id: 2,
-      name: "Brand Identity Design",
-      client: "Priya Singh",
-      employee: "Neha Verma",
-      deadline: "30 Dec 2026",
-      status: "Pending",
-    },
-    {
-      id: 3,
-      name: "Mobile App UI",
-      client: "Rohit Verma",
-      employee: "Ankit Raj",
-      deadline: "02 Jan 2027",
-      status: "Completed",
-    },
-    {
-      id: 4,
-      name: "Business Website",
-      client: "Sneha Gupta",
-      employee: "Amit Kumar",
-      deadline: "05 Jan 2027",
-      status: "In Progress",
-    },
-  ]);
+  const navigate = useNavigate();
 
-  const employees = ["Amit Kumar", "Neha Verma", "Rahul Singh"];
-
+  const [projects, setProjects] = useState([]);
+  const [employees, setEmployees] = useState([]);
   const [selectedEmployees, setSelectedEmployees] = useState({});
   const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
 
+  // Fetch projects and employees from FastAPI
+  useEffect(() => {
+    const fetchData = async () => {
+      const token = localStorage.getItem("access_token");
+      const role = localStorage.getItem("user_role");
+
+      if (!token || role !== "admin") {
+        navigate("/admin/login");
+        return;
+      }
+
+      try {
+        const config = {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        };
+
+        const [projectResponse, employeeResponse] = await Promise.all([
+          API.get("/projects/", config),
+          API.get("/employees/", config),
+        ]);
+
+        setProjects(projectResponse.data);
+        setEmployees(employeeResponse.data);
+      } catch (err) {
+        if (err.response?.status === 401) {
+          localStorage.removeItem("access_token");
+          localStorage.removeItem("user_id");
+          localStorage.removeItem("user_role");
+
+          navigate("/admin/login");
+          return;
+        }
+
+        setError(err.response?.data?.detail || "Unable to load projects.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [navigate]);
+
+  // Search and filter projects
   const filteredProjects = projects.filter((project) => {
-    const matchesSearch =
-      `${project.name} ${project.client} ${project.employee}`
-        .toLowerCase()
-        .includes(search.toLowerCase());
+    const employee = employees.find((item) => item.id === project.employee_id);
+
+    const employeeName = employee?.name || "";
+
+    const matchesSearch = `
+      ${project.project_name}
+      ${project.client_id}
+      ${employeeName}
+    `
+      .toLowerCase()
+      .includes(search.toLowerCase());
 
     const matchesStatus =
       statusFilter === "All" || project.status === statusFilter;
@@ -58,26 +82,78 @@ export default function Projects() {
     return matchesSearch && matchesStatus;
   });
 
-  const handleAssign = (projectId) => {
-    const employee = selectedEmployees[projectId];
+  // Assign employee using FastAPI
+  const handleAssign = async (projectId) => {
+    const employeeId = selectedEmployees[projectId];
 
-    if (!employee) {
-      setMessage("Please select an employee first.");
+    if (!employeeId) {
+      setError("Please select an employee first.");
+      setMessage("");
       return;
     }
 
-    setProjects((previousProjects) =>
-      previousProjects.map((project) =>
-        project.id === projectId ? { ...project, employee } : project,
-      ),
-    );
+    const token = localStorage.getItem("access_token");
 
-    setMessage("Employee assigned successfully!");
+    try {
+      setError("");
+      setMessage("");
+
+      const response = await API.put(
+        `/projects/${projectId}/assign`,
+        {
+          employee_id: Number(employeeId),
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      // Update project using backend response
+      setProjects((previousProjects) =>
+        previousProjects.map((project) =>
+          project.id === projectId
+            ? {
+                ...project,
+                employee_id: response.data.employee_id,
+                status: response.data.status,
+              }
+            : project,
+        ),
+      );
+
+      setMessage(
+        `Employee ${response.data.employee_name} assigned successfully!`,
+      );
+
+      setSelectedEmployees((previous) => ({
+        ...previous,
+        [projectId]: "",
+      }));
+
+      setTimeout(() => {
+        setMessage("");
+      }, 3000);
+    } catch (err) {
+      if (err.response?.status === 401) {
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("user_id");
+        localStorage.removeItem("user_role");
+
+        navigate("/admin/login");
+        return;
+      }
+
+      setError(err.response?.data?.detail || "Unable to assign employee.");
+    }
   };
 
+  // Status styles
   const statusStyles = {
-    "In Progress": "bg-blue-100 text-blue-700",
     Pending: "bg-yellow-100 text-yellow-700",
+    Assigned: "bg-purple-100 text-purple-700",
+    "In Progress": "bg-blue-100 text-blue-700",
     Completed: "bg-green-100 text-green-700",
   };
 
@@ -89,6 +165,7 @@ export default function Projects() {
         <AdminHeader />
 
         <main className="p-8">
+          {/* Page Heading */}
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-black">Projects</h1>
 
@@ -97,12 +174,21 @@ export default function Projects() {
             </p>
           </div>
 
+          {/* Success Message */}
           {message && (
             <div className="bg-green-100 text-green-700 p-4 rounded-lg mb-5">
               {message}
             </div>
           )}
 
+          {/* Error Message */}
+          {error && (
+            <div className="bg-red-100 text-red-700 p-4 rounded-lg mb-5">
+              {error}
+            </div>
+          )}
+
+          {/* Search and Filter */}
           <div className="bg-white rounded-2xl p-6 shadow-sm mb-6">
             <div className="flex flex-col md:flex-row justify-between gap-4">
               <div>
@@ -131,6 +217,7 @@ export default function Projects() {
                 >
                   <option value="All">All Status</option>
                   <option value="Pending">Pending</option>
+                  <option value="Assigned">Assigned</option>
                   <option value="In Progress">In Progress</option>
                   <option value="Completed">Completed</option>
                 </select>
@@ -138,76 +225,115 @@ export default function Projects() {
             </div>
           </div>
 
+          {/* Projects Table */}
           <div className="bg-white rounded-2xl p-6 shadow-sm">
             <div className="overflow-x-auto">
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="border-b text-gray-500 text-sm">
-                    <th className="py-4">Project</th>
-                    <th className="py-4">Client</th>
-                    <th className="py-4">Employee</th>
-                    <th className="py-4">Deadline</th>
-                    <th className="py-4">Status</th>
-                    <th className="py-4">Action</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {filteredProjects.map((project) => (
-                    <tr key={project.id} className="border-b last:border-0">
-                      <td className="py-4 font-semibold text-black">
-                        {project.name}
-                      </td>
-
-                      <td className="py-4 text-gray-600">{project.client}</td>
-
-                      <td className="py-4">
-                        <select
-                          value={
-                            selectedEmployees[project.id] ?? project.employee
-                          }
-                          onChange={(e) =>
-                            setSelectedEmployees((previous) => ({
-                              ...previous,
-                              [project.id]: e.target.value,
-                            }))
-                          }
-                          className="border border-[#E8DCCB] rounded-lg p-2 outline-none"
-                        >
-                          {employees.map((employee) => (
-                            <option key={employee} value={employee}>
-                              {employee}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-
-                      <td className="py-4 text-gray-600">{project.deadline}</td>
-
-                      <td className="py-4">
-                        <span
-                          className={`px-3 py-1 rounded-full text-xs ${
-                            statusStyles[project.status]
-                          }`}
-                        >
-                          {project.status}
-                        </span>
-                      </td>
-
-                      <td className="py-4">
-                        <button
-                          onClick={() => handleAssign(project.id)}
-                          className="bg-[#151613] text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition"
-                        >
-                          Assign
-                        </button>
-                      </td>
+              {loading ? (
+                <p className="text-center text-gray-500 py-8">
+                  Loading projects...
+                </p>
+              ) : (
+                <table className="w-full text-left">
+                  <thead>
+                    <tr className="border-b text-gray-500 text-sm">
+                      <th className="py-4">Project</th>
+                      <th className="py-4">Client</th>
+                      <th className="py-4">Employee</th>
+                      <th className="py-4">Deadline</th>
+                      <th className="py-4">Status</th>
+                      <th className="py-4">Action</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
 
-              {filteredProjects.length === 0 && (
+                  <tbody>
+                    {filteredProjects.map((project) => {
+                      const assignedEmployee = employees.find(
+                        (employee) => employee.id === project.employee_id,
+                      );
+
+                      return (
+                        <tr key={project.id} className="border-b last:border-0">
+                          <td className="py-4 font-semibold text-black">
+                            {project.project_name}
+                          </td>
+
+                          <td className="py-4 text-gray-600">
+                            {project.client_id}
+                          </td>
+
+                          <td className="py-4">
+                            <select
+                              value={
+                                selectedEmployees[project.id] ??
+                                (project.employee_id
+                                  ? String(project.employee_id)
+                                  : "")
+                              }
+                              onChange={(e) =>
+                                setSelectedEmployees((previous) => ({
+                                  ...previous,
+                                  [project.id]: e.target.value,
+                                }))
+                              }
+                              className="border border-[#E8DCCB] rounded-lg p-2 outline-none"
+                            >
+                              <option value="">
+                                {assignedEmployee
+                                  ? assignedEmployee.name
+                                  : "Select Employee"}
+                              </option>
+
+                              {employees.map((employee) => (
+                                <option key={employee.id} value={employee.id}>
+                                  {employee.name}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+
+                          <td className="py-4 text-gray-600">
+                            {project.deadline}
+                          </td>
+
+                          <td className="py-4">
+                            <span
+                              className={`px-3 py-1 rounded-full text-xs ${
+                                statusStyles[project.status] ||
+                                "bg-gray-100 text-gray-700"
+                              }`}
+                            >
+                              {project.status}
+                            </span>
+                          </td>
+
+                          <td className="py-4">
+                            <div className="flex gap-2">
+                              <button
+                                onClick={() => handleAssign(project.id)}
+                                className="bg-[#151613] text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition"
+                              >
+                                Assign
+                              </button>
+
+                              <button
+                                onClick={() =>
+                                  navigate(`/project/${project.id}`)
+                                }
+                                className="bg-[#FFF2E1] text-black px-4 py-2 rounded-lg hover:bg-[#E8DCCB] transition"
+                              >
+                                View Details
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )}
+
+              {/* Empty State */}
+              {!loading && filteredProjects.length === 0 && (
                 <p className="text-center text-gray-500 py-8">
                   No projects found.
                 </p>

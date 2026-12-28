@@ -4,8 +4,15 @@ export default function AdminHeader() {
   const navigate = useNavigate();
 
   const handleLogout = () => {
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("user_id");
+    localStorage.removeItem("user_role");
+
     localStorage.removeItem("isAdminLoggedIn");
-    navigate("/admin/login");
+    localStorage.removeItem("isEmployeeLoggedIn");
+    localStorage.removeItem("isClientLoggedIn");
+
+    navigate("/");
   };
 
   return (

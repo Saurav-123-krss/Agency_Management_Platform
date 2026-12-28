@@ -69,11 +69,15 @@ export default function Navbar() {
               </Link>
             </div>
           )}
-        </div>
 
-        <Link to="/signup" className="nav-pill signup-pill">
-          <span>Sign Up</span>
-        </Link>
+          <Link
+            to="/client/register"
+            className="px-4 py-1 text-white text-lg"
+            onClick={closeMenu}
+          >
+            Register as Client
+          </Link>
+        </div>
       </div>
     </nav>
   );
