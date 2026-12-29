@@ -112,3 +112,15 @@ def login_client(
         "user_id": existing_client.id,
         "role": "client"
     }
+    
+@router.get("/me")
+def get_client_profile(
+    current_user: dict = Depends(require_role("client"))
+):
+    client = current_user["user"]
+
+    return {
+        "id": client.id,
+        "name": client.name,
+        "email": client.email
+    }

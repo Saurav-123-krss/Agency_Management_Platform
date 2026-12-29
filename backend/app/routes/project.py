@@ -196,28 +196,46 @@ def get_employee_projects(
 
     return projects
 
-@router.get(
-    "/client/{client_id}",
-    response_model=list[schemas.ProjectResponse]
-)
+@router.get("/client/{client_id}")
 def get_client_projects(
     client_id: int,
     db: Session = Depends(get_db),
     current_user: dict = Depends(require_role("client"))
 ):
-    # Check client ownership
     if current_user["user"].id != client_id:
         raise HTTPException(
             status_code=403,
             detail="You cannot access another client's projects"
         )
 
-    # Get projects submitted by this client
     projects = db.query(models.Project).filter(
         models.Project.client_id == client_id
     ).all()
 
-    return projects
+    result = []
+
+    for project in projects:
+        employee = None
+
+        if project.employee_id:
+            employee = db.query(models.Employee).filter(
+                models.Employee.id == project.employee_id
+            ).first()
+
+        result.append({
+            "id": project.id,
+            "project_name": project.project_name,
+            "category": project.category,
+            "description": project.description,
+            "budget": project.budget,
+            "deadline": project.deadline,
+            "status": project.status,
+            "client_id": project.client_id,
+            "employee_id": project.employee_id,
+            "employee_name": employee.name if employee else None
+        })
+
+    return result
 
 @router.put("/{project_id}/client/{client_id}")
 def update_client_project(
