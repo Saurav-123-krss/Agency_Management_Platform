@@ -326,3 +326,44 @@ def delete_client_project(
         "message": "Project deleted successfully",
         "project_id": project_id
     }
+
+@router.get("/{project_id}")
+def get_project_details(
+    project_id: int,
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(require_role("admin"))
+):
+    project = db.query(models.Project).filter(
+        models.Project.id == project_id
+    ).first()
+
+    if not project:
+        raise HTTPException(
+            status_code=404,
+            detail="Project not found"
+        )
+
+    client = db.query(models.Client).filter(
+        models.Client.id == project.client_id
+    ).first()
+
+    employee = None
+
+    if project.employee_id:
+        employee = db.query(models.Employee).filter(
+            models.Employee.id == project.employee_id
+        ).first()
+
+    return {
+        "id": project.id,
+        "project_name": project.project_name,
+        "category": project.category,
+        "description": project.description,
+        "budget": project.budget,
+        "deadline": project.deadline,
+        "status": project.status,
+        "client_id": project.client_id,
+        "client_name": client.name if client else None,
+        "employee_id": project.employee_id,
+        "employee_name": employee.name if employee else None
+    }
