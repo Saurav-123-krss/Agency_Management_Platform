@@ -1,0 +1,88 @@
+ @import "tailwindcss";
+
+html, body, #root { height: auto; }
+body {
+  margin: 0;
+  /* background: black; */
+  color: #000000;
+  font-family: "Zoho Puvi", sans-serif;
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* One orchestrated moment: the lens opens from the dark and fills the screen. */
+@keyframes portal-open {
+  0%   { clip-path: inset(40% 38% 40% 38% round 20px); filter: brightness(0); }
+  
+  100% { clip-path: inset(0% 0% 0% 0% round 0px); filter: brightness(1); }
+} 
+.portal-open {
+  animation: portal-open 1s cubic-bezier(0.65, 0, 0.2, 1) 0.5s both;
+}
+
+@keyframes cube-float {
+  0%, 100% { transform: translateY(0) rotate(360deg); }
+  50%      { transform: translateY(0px) rotate(360deg); }
+}
+
+ @keyframes fade-in { from { opacity: 2; } to { opacity: 1; } }
+.fade-in-late { animation: fade-in 0.9s ease-out 2.1s both; }
+
+ @media (prefers-reduced-motion: reduce) {
+
+  .portal-open,
+  .cube-float,
+  .fade-in-late {
+    animation: none;
+  }
+
+  .cube-spin {
+    animation: none;
+    transform: rotateX(-22deg) rotateY(30deg);
+  }
+} 
+
+ :focus-visible { outline: 1px solid #2c261d; outline-offset: 1px; }
+
+.nav-buttons {
+  display: flex;
+  gap: 30px;
+  margin-top: 20px;
+  margin-left: 50%;
+  justify-content: center;
+  background-color: transparent;
+  border: 2px solid rgb(224, 18, 18);
+}
+
+.nav-buttons button {
+  opacity: 0;
+  animation: dropIn 1s cubic-bezier(.34, 1.56, .64, 1) forwards;
+} 
+
+.work-section {
+  padding: 42px 6.1vw 132px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Dynamic description sizing */
+.description,
+.project-description {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+
+/* Cards adjust to their content */
+.project-card,
+.description-card {
+  height: auto;
+  min-height: 0;
+  align-self: start;
+}
