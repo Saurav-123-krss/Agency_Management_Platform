@@ -133,7 +133,7 @@ export default function EmployeeDashboard() {
                   </span>
                 </div>
 
-                <p className="mb-4 min-w-0 max-w-full text-sm text-gray-600 whitespace-pre-wrap [overflow-wrap:anywhere]">
+                <p className="mb-4 min-w-0 max-w-full text-sm text-gray-600 whitespace-pre-wrap wrap-anywhere">
                   {project.description || "No description available."}
                 </p>
 

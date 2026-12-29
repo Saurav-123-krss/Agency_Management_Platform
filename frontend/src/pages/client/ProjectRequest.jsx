@@ -141,7 +141,7 @@ export default function ProjectRequest() {
               rows="5"
               required
               wrap="soft"
-              className="block w-full max-w-full resize-y overflow-y-auto break-words rounded-lg border border-gray-300 px-4 py-3 text-black outline-none focus:border-black"
+              className="block w-full max-w-full resize-y overflow-y-auto wrap-break-word rounded-lg border border-gray-300 px-4 py-3 text-black outline-none focus:border-black"
             />
           </div>
 
