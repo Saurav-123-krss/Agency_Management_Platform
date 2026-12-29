@@ -118,7 +118,7 @@ export default function Clients() {
                           </p>
                         </td>
 
-                        <td className="py-4 text-gray-600">#{client.id}</td>
+                        <td className="py-4 text-gray-600">{client.id}</td>
 
                         <td className="py-4 font-semibold text-black">
                           {client.projects}

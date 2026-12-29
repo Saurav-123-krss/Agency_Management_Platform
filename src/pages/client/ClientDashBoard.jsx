@@ -89,7 +89,7 @@ export default function ClientDashboard() {
       {/* Header */}
       <header className="bg-white border-b border-[#E8DCCB] px-6 py-5 flex justify-between items-center">
         <h1 className="text-2xl font-bold text-black">
-          PixelFlow<span className="text-orange-500">.</span>
+          <span className="text-orange-500">.</span>
         </h1>
 
         <div className="flex items-center gap-5">
