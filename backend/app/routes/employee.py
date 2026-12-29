@@ -90,6 +90,18 @@ def login_employee(
         "user_id": existing_employee.id,
         "role": "employee"
     }
+    
+@router.get("/me")
+def get_employee_profile(
+    current_user: dict = Depends(require_role("employee"))
+):
+    employee = current_user["user"]
+
+    return {
+        "id": employee.id,
+        "name": employee.name,
+        "email": employee.email
+    }
 
 @router.get("/", response_model=list[schemas.EmployeeResponse])
 def get_all_employees(

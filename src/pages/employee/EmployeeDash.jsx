@@ -9,6 +9,7 @@ export default function EmployeeDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [updatingId, setUpdatingId] = useState(null);
+  const [employeeName, setEmployeeName] = useState("");
 
   const token = localStorage.getItem("access_token");
   const userId = localStorage.getItem("user_id");
@@ -24,6 +25,10 @@ export default function EmployeeDashboard() {
     try {
       const response = await API.get(`/projects/employee/${userId}`, config);
       setProjects(response.data);
+
+      const profileResponse = await API.get("/employees/me", config);
+      setEmployeeName(profileResponse.data.name);
+
     } catch (err) {
       if (err.response?.status === 401) {
         handleLogout();
@@ -78,10 +83,12 @@ export default function EmployeeDashboard() {
   return (
     <div className="min-h-screen bg-[#FFF2E1]">
       <header className="flex flex-wrap items-center justify-between gap-4 bg-white px-6 py-5 shadow-sm md:px-10">
-        <h1 className="text-2xl font-bold text-black">PixelFlow</h1>
+        <h1 className="text-2xl font-bold text-black"></h1>
 
         <div className="flex items-center gap-4">
-          <span className="font-medium text-black">Employee #{userId}</span>
+          <span className="font-medium text-black">
+            {employeeName ? `Welcome, ${employeeName}` : "Loading..."}
+          </span>
 
           <button
             onClick={handleLogout}

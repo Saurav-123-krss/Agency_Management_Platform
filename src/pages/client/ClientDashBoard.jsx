@@ -5,7 +5,7 @@ import API from "../../api/axios";
 export default function ClientDashboard() {
   const navigate = useNavigate();
 
-  const clientName = localStorage.getItem("clientName") || "Client";
+  const [clientName, setClientName] = useState("");
 
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -31,6 +31,13 @@ export default function ClientDashboard() {
         });
 
         setProjects(response.data);
+
+        const profileResponse = await API.get("/clients/me", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        setClientName(profileResponse.data.name);
+
       } catch (err) {
         if (err.response?.status === 401) {
           localStorage.removeItem("access_token");
@@ -211,9 +218,7 @@ export default function ClientDashboard() {
                           </td>
 
                           <td className="p-4 text-gray-600">
-                            {project.employee_id
-                              ? `Employee #${project.employee_id}`
-                              : "Not Assigned"}
+                            {project.employee_name || "Not Assigned"}
                           </td>
 
                           <td className="p-4">
