@@ -81,7 +81,7 @@ export default function EmployeeDashboard() {
         <h1 className="text-2xl font-bold text-black">PixelFlow</h1>
 
         <div className="flex items-center gap-4">
-          <span className="font-medium text-black">Employee #{userId}</span>
+          <span className="font-medium text-black">Employee {userId}</span>
 
           <button
             onClick={handleLogout}

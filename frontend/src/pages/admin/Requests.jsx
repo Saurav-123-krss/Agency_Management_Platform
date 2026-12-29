@@ -63,19 +63,21 @@ export default function Requests() {
   }, []);
 
   const handleStatusChange = (id, status) => {
-    const updatedRequests = requests.map((request) =>
-      request.id === id ? { ...request, status } : request,
+    setRequests((prev) =>
+      prev.map((request) =>
+        request.id === id ? { ...request, status } : request,
+      ),
     );
-
-    updateRequests(updatedRequests);
   };
 
-  const handleEmployeeChange = (id, employee) => {
-    const updatedRequests = requests.map((request) =>
-      request.id === id ? { ...request, selectedEmployee: employee } : request,
+  const handleEmployeeChange = (id, employeeId) => {
+    setRequests((prev) =>
+      prev.map((request) =>
+        request.id === id
+          ? { ...request, selectedEmployee: employeeId }
+          : request,
+      ),
     );
-
-    updateRequests(updatedRequests);
   };
 
   const handleAssign = async (projectId) => {
@@ -186,9 +188,9 @@ export default function Requests() {
                           {request.status === "Accepted" ||
                           request.status === "Assigned" ? (
                             <select
-                              value={setEmployees || ""}
+                              value={request.selectedEmployee || ""}
                               onChange={(e) =>
-                                setSelectedEmployee(e.target.value)
+                                handleEmployeeChange(request.id, e.target.value)
                               }
                               className="border rounded-lg p-2"
                             >
